@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powermeter V2",
+        "description": "Iniciá sesión con tu cuenta PowerMate en la nube.",
+        "data": {
+          "username": "Email o usuario",
+          "password": "Contraseña"
+        }
+      },
+      "meter": {
+        "title": "Seleccionar medidor",
+        "description": "Ingresá la clave del medidor (por ejemplo AABBCCDDEEFF).",
+        "data": {
+          "meter_key": "Clave del medidor"
+        },
+        "data_description": {
+          "meter_key": "Clave que aparece en el dispositivo / PowerMate (sin el sufijo -0)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se pudo conectar a la API cloud de Powermeter.",
+      "invalid_auth": "Usuario o contraseña incorrectos.",
+      "meter_not_found": "No se encontró un medidor con esa clave en tu cuenta.",
+      "unknown": "Error inesperado. Revisá los registros de Home Assistant."
+    },
+    "abort": {
+      "already_configured": "Este medidor ya está configurado."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "voltage": {
+        "name": "Voltaje"
+      },
+      "current": {
+        "name": "Corriente"
+      },
+      "power": {
+        "name": "Potencia"
+      },
+      "reactive_power": {
+        "name": "Potencia reactiva"
+      },
+      "cloud_energy_daily": {
+        "name": "Energía cloud diaria"
+      },
+      "cloud_energy_monthly": {
+        "name": "Energía cloud mensual"
+      },
+      "cloud_energy_yearly": {
+        "name": "Energía cloud anual"
+      },
+      "forecast_kwh": {
+        "name": "Energía proyectada cloud"
+      },
+      "forecast_previous_kwh": {
+        "name": "Energía mes anterior"
+      },
+      "forecast_delta_percent": {
+        "name": "Variación proyectada"
+      },
+      "power_factor": {
+        "name": "Factor de potencia"
+      }
+    }
+  },
+  "services": {
+    "sync_history": {
+      "name": "Sincronizar historial cloud",
+      "description": "Trae historial/forecast de PowerMate e importa estadísticas.",
+      "fields": {
+        "entry_id": {
+          "name": "ID de entrada",
+          "description": "Opcional. Si se omite, sincroniza todas las entradas Powermeter V2."
+        }
+      }
+    }
+  }
+}

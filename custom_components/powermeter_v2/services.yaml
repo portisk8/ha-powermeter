@@ -1,0 +1,11 @@
+services:
+  sync_history:
+    name: Sync cloud history
+    description: Fetch PowerMate history/forecast and import statistics into Home Assistant.
+    fields:
+      entry_id:
+        name: Config entry ID
+        description: Optional. If omitted, syncs all Powermeter V2 entries.
+        example: "01ABCDEF..."
+        selector:
+          text:

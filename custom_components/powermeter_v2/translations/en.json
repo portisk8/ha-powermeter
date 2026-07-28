@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powermeter V2",
+        "description": "Sign in with your PowerMate cloud account.",
+        "data": {
+          "username": "Email or username",
+          "password": "Password"
+        }
+      },
+      "meter": {
+        "title": "Select meter",
+        "description": "Enter the meter hardware key (for example AABBCCDDEEFF).",
+        "data": {
+          "meter_key": "Meter key"
+        },
+        "data_description": {
+          "meter_key": "Key shown on the device / PowerMate (without the -0 suffix)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the Powermeter cloud API.",
+      "invalid_auth": "Invalid username or password.",
+      "meter_not_found": "No meter found with that key in your account.",
+      "unknown": "Unexpected error. Check Home Assistant logs."
+    },
+    "abort": {
+      "already_configured": "This meter is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "voltage": {
+        "name": "Voltage"
+      },
+      "current": {
+        "name": "Current"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "reactive_power": {
+        "name": "Reactive power"
+      },
+      "cloud_energy_daily": {
+        "name": "Cloud energy daily"
+      },
+      "cloud_energy_monthly": {
+        "name": "Cloud energy monthly"
+      },
+      "cloud_energy_yearly": {
+        "name": "Cloud energy yearly"
+      },
+      "forecast_kwh": {
+        "name": "Forecast energy"
+      },
+      "forecast_previous_kwh": {
+        "name": "Previous month energy"
+      },
+      "forecast_delta_percent": {
+        "name": "Forecast delta"
+      },
+      "power_factor": {
+        "name": "Power factor"
+      }
+    }
+  },
+  "services": {
+    "sync_history": {
+      "name": "Sync cloud history",
+      "description": "Fetch PowerMate history/forecast and import statistics.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry ID",
+          "description": "Optional. If omitted, syncs all Powermeter V2 entries."
+        }
+      }
+    }
+  }
+}

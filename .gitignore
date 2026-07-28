@@ -149,6 +149,7 @@ activemq-data/
 
 # Environments
 .env
+.env.*
 .envrc
 .venv
 env/
@@ -156,6 +157,18 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Home Assistant / secrets
+secrets.yaml
+**/secrets.yaml
+endpoints.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.cursor/
 
 # Spyder project settings
 .spyderproject

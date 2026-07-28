@@ -1,0 +1,128 @@
+# =============================================================================
+# Powermeter V2 (cloud) — Helpers y sensores calculados
+# =============================================================================
+#
+# INSTALACIÓN
+#   1. configuration.yaml:
+#        homeassistant:
+#          packages: !include_dir_named packages
+#   2. Copiá este archivo a:
+#        /config/packages/powermeter_v2_energy.yaml
+#   3. Ajustá SOURCE_POWER al entity_id real de potencia (W) tras configurar
+#      la integración (Ajustes → Entidades → buscar "Potencia" del dispositivo).
+#      Ejemplo si el dispositivo se llama "Casa AP" (idioma ES):
+#        sensor.casa_ap_potencia
+#   4. Reiniciá Home Assistant.
+#   5. Poné la tarifa en input_number.powermeter_v2_tarifa_kwh
+#
+# NOTA: el historial cloud (powermeter_v2 ≥ 1.1) hace backfill de estadísticas
+# pasadas vía API. Este package (integral) acumula energía desde que HA está online.
+# =============================================================================
+
+input_number:
+  powermeter_v2_tarifa_kwh:
+    name: Tarifa Powermeter V2
+    min: 0
+    max: 100000
+    step: 0.01
+    mode: box
+    unit_of_measurement: "$/kWh"
+    icon: mdi:currency-usd
+    initial: 0
+
+sensor:
+  - platform: integration
+    source: sensor.casa_ap_potencia
+    name: Powermeter V2 Energía
+    unique_id: powermeter_v2_energia_integral
+    unit_prefix: k
+    round: 3
+    method: left
+
+utility_meter:
+  powermeter_v2_energia_diaria:
+    unique_id: powermeter_v2_energia_diaria
+    source: sensor.powermeter_v2_energia
+    name: Powermeter V2 Energía diaria
+    cycle: daily
+
+  powermeter_v2_energia_mensual:
+    unique_id: powermeter_v2_energia_mensual
+    source: sensor.powermeter_v2_energia
+    name: Powermeter V2 Energía mensual
+    cycle: monthly
+
+  powermeter_v2_energia_anual:
+    unique_id: powermeter_v2_energia_anual
+    source: sensor.powermeter_v2_energia
+    name: Powermeter V2 Energía anual
+    cycle: yearly
+
+template:
+  - sensor:
+      - name: "Powermeter V2 Potencia kW"
+        unique_id: powermeter_v2_potencia_kw
+        unit_of_measurement: "kW"
+        device_class: power
+        state_class: measurement
+        state: >-
+          {% set w = states('sensor.casa_ap_potencia') | float(0) %}
+          {{ (w / 1000) | round(3) }}
+        availability: >-
+          {{ states('sensor.casa_ap_potencia') not in ['unknown', 'unavailable'] }}
+
+      - name: "Powermeter V2 Energía proyectada"
+        unique_id: powermeter_v2_energia_proyectada
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total
+        state: >-
+          {% set energy = states('sensor.powermeter_v2_energia_mensual') | float(0) %}
+          {% set day = now().day %}
+          {% set dim = (now().replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(days=1) %}
+          {% if day > 0 %}
+            {{ ((energy / day) * dim.day) | round(2) }}
+          {% else %}
+            0
+          {% endif %}
+        availability: >-
+          {{ states('sensor.powermeter_v2_energia_mensual') not in ['unknown', 'unavailable'] }}
+
+      - name: "Powermeter V2 Costo diario"
+        unique_id: powermeter_v2_costo_diario
+        unit_of_measurement: "$"
+        state_class: total
+        icon: mdi:cash
+        state: >-
+          {% set kwh = states('sensor.powermeter_v2_energia_diaria') | float(0) %}
+          {% set rate = states('input_number.powermeter_v2_tarifa_kwh') | float(0) %}
+          {{ (kwh * rate) | round(2) }}
+        availability: >-
+          {{ states('sensor.powermeter_v2_energia_diaria') not in ['unknown', 'unavailable']
+             and states('input_number.powermeter_v2_tarifa_kwh') not in ['unknown', 'unavailable'] }}
+
+      - name: "Powermeter V2 Costo mensual"
+        unique_id: powermeter_v2_costo_mensual
+        unit_of_measurement: "$"
+        state_class: total
+        icon: mdi:cash-multiple
+        state: >-
+          {% set kwh = states('sensor.powermeter_v2_energia_mensual') | float(0) %}
+          {% set rate = states('input_number.powermeter_v2_tarifa_kwh') | float(0) %}
+          {{ (kwh * rate) | round(2) }}
+        availability: >-
+          {{ states('sensor.powermeter_v2_energia_mensual') not in ['unknown', 'unavailable']
+             and states('input_number.powermeter_v2_tarifa_kwh') not in ['unknown', 'unavailable'] }}
+
+      - name: "Powermeter V2 Costo proyectado"
+        unique_id: powermeter_v2_costo_proyectado
+        unit_of_measurement: "$"
+        state_class: total
+        icon: mdi:cash-clock
+        state: >-
+          {% set kwh = states('sensor.powermeter_v2_energia_proyectada') | float(0) %}
+          {% set rate = states('input_number.powermeter_v2_tarifa_kwh') | float(0) %}
+          {{ (kwh * rate) | round(2) }}
+        availability: >-
+          {{ states('sensor.powermeter_v2_energia_proyectada') not in ['unknown', 'unavailable']
+             and states('input_number.powermeter_v2_tarifa_kwh') not in ['unknown', 'unavailable'] }}

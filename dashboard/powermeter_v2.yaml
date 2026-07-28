@@ -1,0 +1,221 @@
+# =============================================================================
+# Powermeter V2 — Dashboard
+# =============================================================================
+# Sensores cloud (entity_id fijo, independiente del idioma, powermeter_v2 >= 1.1.5):
+#   sensor.powermeter_v2_cloud_energy_daily
+#   sensor.powermeter_v2_cloud_energy_monthly
+#   sensor.powermeter_v2_cloud_energy_yearly
+#   sensor.powermeter_v2_forecast_kwh
+#   sensor.powermeter_v2_forecast_previous_kwh
+#   sensor.powermeter_v2_forecast_delta_percent
+#   sensor.powermeter_v2_power_factor
+#
+# En vivo (el slug depende del nombre del dispositivo y del idioma de HA):
+#   sensor.casa_ap_voltaje / corriente / potencia / potencia_reactiva
+# =============================================================================
+
+title: Powermeter V2
+views:
+  - title: Powermeter V2
+    path: powermeter-v2
+    type: sections
+    max_columns: 4
+    sections:
+
+      - type: grid
+        title: Consumo | Tiempo real (cloud)
+        cards:
+          - type: gauge
+            entity: sensor.casa_ap_voltaje
+            name: Tensión
+            unit: V
+            min: 180
+            max: 260
+            needle: true
+            severity:
+              green: 200
+              yellow: 230
+              red: 245
+
+          - type: entities
+            title: En vivo
+            show_header_toggle: false
+            entities:
+              - entity: sensor.powermeter_v2_potencia_kw
+                name: Potencia activa
+              - entity: sensor.casa_ap_voltaje
+                name: Tensión
+              - entity: sensor.casa_ap_corriente
+                name: Corriente
+              - entity: sensor.casa_ap_potencia_reactiva
+                name: Potencia reactiva
+              - entity: sensor.powermeter_v2_power_factor
+                name: Factor de potencia
+
+      - type: grid
+        title: Demanda de potencia | Últimos 7 días
+        column_span: 2
+        cards:
+          - type: custom:apexcharts-card
+            header:
+              show: true
+              title: Demanda de potencia | Últimos 7 días
+              show_states: true
+              colorize_states: true
+            graph_span: 7d
+            span:
+              end: day
+            update_interval: 1min
+            apex_config:
+              chart:
+                height: 280
+              stroke:
+                curve: smooth
+                width: 2
+              legend:
+                show: false
+              yaxis:
+                - decimals: 2
+                  title:
+                    text: kW
+            series:
+              # Lee estadísticas horarias: incluye el backfill cloud de 7 días
+              - entity: sensor.casa_ap_potencia
+                name: Potencia
+                type: line
+                color: "#e67e22"
+                opacity: 0.9
+                stroke_width: 2
+                unit: kW
+                transform: return x / 1000;
+                statistics:
+                  type: mean
+                  period: hour
+                  align: start
+                show:
+                  extremas: true
+                  in_header: true
+
+      - type: grid
+        title: Energía cloud y costos
+        column_span: 2
+        cards:
+          - type: custom:apexcharts-card
+            header:
+              show: true
+              title: Consumo cloud | Este mes
+            graph_span: 1month
+            span:
+              end: day
+            apex_config:
+              chart:
+                height: 260
+                type: bar
+              plotOptions:
+                bar:
+                  columnWidth: 60%
+                  borderRadius: 2
+              legend:
+                show: false
+              yaxis:
+                - decimals: 2
+                  title:
+                    text: kWh
+            series:
+              - entity: sensor.powermeter_v2_cloud_energy_daily
+                name: Energía cloud
+                type: column
+                color: "#8e44ad"
+                unit: kWh
+                statistics:
+                  type: state
+                  period: day
+                  align: start
+                show:
+                  datalabels: false
+                  extremas: false
+
+          - type: vertical-stack
+            cards:
+              - type: entities
+                title: Tarifa (editable)
+                show_header_toggle: false
+                entities:
+                  - entity: input_number.powermeter_v2_tarifa_kwh
+                    name: Costo por kWh
+
+              - type: glance
+                title: Energía cloud
+                columns: 3
+                entities:
+                  - entity: sensor.powermeter_v2_cloud_energy_daily
+                    name: Hoy
+                  - entity: sensor.powermeter_v2_cloud_energy_monthly
+                    name: Este mes
+                  - entity: sensor.powermeter_v2_forecast_kwh
+                    name: Proyectada
+
+              - type: glance
+                title: Forecast / mes anterior
+                columns: 2
+                entities:
+                  - entity: sensor.powermeter_v2_forecast_previous_kwh
+                    name: Mes anterior
+                  - entity: sensor.powermeter_v2_forecast_delta_percent
+                    name: Variación %
+
+              - type: glance
+                title: Costos (integral local)
+                columns: 3
+                entities:
+                  - entity: sensor.powermeter_v2_costo_diario
+                    name: Hoy
+                  - entity: sensor.powermeter_v2_costo_mensual
+                    name: Este mes
+                  - entity: sensor.powermeter_v2_costo_proyectado
+                    name: Proyectado
+
+          - type: custom:apexcharts-card
+            header:
+              show: true
+              title: Consumo cloud | Este año
+            graph_span: 12month
+            span:
+              end: month
+            apex_config:
+              chart:
+                height: 260
+                type: bar
+              plotOptions:
+                bar:
+                  columnWidth: 55%
+                  borderRadius: 2
+              legend:
+                show: false
+              yaxis:
+                - decimals: 2
+                  title:
+                    text: kWh
+            series:
+              - entity: sensor.powermeter_v2_cloud_energy_monthly
+                name: Energía cloud
+                type: column
+                color: "#9b59b6"
+                unit: kWh
+                statistics:
+                  type: state
+                  period: month
+                  align: start
+                show:
+                  datalabels: false
+
+          - type: entities
+            title: Resumen
+            show_header_toggle: false
+            entities:
+              - entity: sensor.powermeter_v2_cloud_energy_yearly
+                name: Energía cloud este año
+              - entity: sensor.powermeter_v2_cloud_energy_daily
+                name: Energía cloud hoy
+              - entity: sensor.powermeter_v2_energia_diaria
+                name: Energía integral (desde HA)
